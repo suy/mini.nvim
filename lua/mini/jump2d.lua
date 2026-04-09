@@ -377,7 +377,7 @@ MiniJump2d.start = function(opts)
   local before_start = (opts.hooks or {}).before_start
     or ((vim.b.minijump2d_config or {}).hooks or {}).before_start
     or MiniJump2d.config.hooks.before_start
-  if before_start ~= nil then before_start() end
+  if before_start ~= nil then before_start(opts) end
 
   opts = H.get_config(opts)
   opts.spotter = opts.spotter or MiniJump2d.default_spotter
@@ -677,11 +677,12 @@ local function user_input_opts(input_fun)
     allowed_lines = { blank = false, fold = false },
   }
 
-  local before_start = function()
+  local before_start = function(options)
     local input = input_fun()
     -- Allow user to cancel input and not show any jumping spots
     if input == nil then return end
     res.spotter = MiniJump2d.gen_spotter.pattern(vim.pesc(input))
+    if options then options.spotter = res.spotter end
   end
   res.hooks = { before_start = before_start }
 
@@ -693,7 +694,7 @@ end
 --- Defines `spotter`, `allowed_lines.blank`, `allowed_lines.fold`, and
 --- `hooks.before_start`.
 MiniJump2d.builtin_opts.single_character = user_input_opts(
-  function() return H.getcharstr('Reminder to press a character to search') end
+  function() return H.getcharstr('Reminder: press a character to search') end
 )
 
 --- Jump to query taken from user input
@@ -1134,7 +1135,7 @@ H.getcharstr = function(msg)
       if not needs_reminder then return end
       H.echo(msg)
       H.cache.msg_shown = true
-    end, 1000)
+    end, 0)
   end
 
   H.cache.is_in_getcharstr = true
