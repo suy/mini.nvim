@@ -337,7 +337,7 @@ end
 --- Git conflict marker
 ---
 --- Go to next/previous lines containing Git conflict marker. That is, if it
---- starts with "<<<<<<< ", ">>>>>>> ", or is "=======".
+--- starts with "<<<<<<< ", ">>>>>>> ", "=======" or "||||||| ".
 ---
 --- Direction "forward" increases line number, "backward" - decreases.
 ---
@@ -1648,7 +1648,7 @@ end
 -- Conflicts ------------------------------------------------------------------
 H.is_conflict_mark = function(line_num)
   local l_start = vim.fn.getline(line_num):sub(1, 8)
-  return l_start == '<<<<<<< ' or l_start == '=======' or l_start == '>>>>>>> '
+  return l_start == '<<<<<<< ' or l_start == '=======' or l_start == '>>>>>>> ' or l_start == '||||||| '
 end
 
 -- Diagnostic -----------------------------------------------------------------
